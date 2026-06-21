@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Echo Meadow is a playful sound-matching memory game for every screen."
+    />
+    <meta name="theme-color" content="#161b2f" />
+    <title>Echo Meadow — A Sound Matching Game</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Echo Meadow home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>Echo Meadow</span>
+        </a>
+
+        <div class="header-actions">
+          <button class="icon-button" id="helpButton" type="button" aria-label="How to play">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9.1 9a3 3 0 1 1 4.8 2.4c-1.1.8-1.9 1.3-1.9 2.6M12 18h.01" />
+            </svg>
+          </button>
+          <button
+            class="icon-button"
+            id="soundButton"
+            type="button"
+            aria-label="Mute game sounds"
+            aria-pressed="false"
+          >
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" />
+            </svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5ZM16 10l5 5M21 10l-5 5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero" aria-labelledby="gameTitle">
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          Listen closely
+        </div>
+        <h1 id="gameTitle">Find the <em>echo.</em></h1>
+        <p>Each tile hides a tiny creature call. Match two identical sounds to send them home.</p>
+      </section>
+
+      <section class="game-panel" id="gamePanel" aria-live="polite">
+        <div class="game-toolbar">
+          <div class="level-block">
+            <span class="stat-label">
+              Trail <span id="levelNumber">1</span> of <span id="levelTotal">12</span>
+            </span>
+            <strong id="levelName">First Footsteps</strong>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">Score</span>
+              <strong id="score">0</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Streak</span>
+              <strong><span id="streak">0</span><span class="stat-suffix">×</span></strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Time</span>
+              <strong id="timer">0:00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-label="Level progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="game-status" id="gameStatus">
+          <span class="status-icon" aria-hidden="true">♪</span>
+          <span id="statusText">Pick any tile to hear its sound</span>
+        </div>
+
+        <div class="sound-grid" id="soundGrid" aria-label="Sound matching tiles"></div>
+      </section>
+
+      <div class="best-score">
+        <span>Personal best</span>
+        <strong id="bestScore">0</strong>
+        <span class="best-separator">·</span>
+        <button id="restartButton" type="button">Restart trail</button>
+      </div>
+    </main>
+
+    <dialog class="modal" id="introModal">
+      <div class="modal-card">
+        <button class="modal-close" id="introClose" type="button" aria-label="Close">×</button>
+        <div class="modal-illustration" aria-hidden="true">
+          <div class="big-orb">
+            <span class="orb-ring ring-one"></span>
+            <span class="orb-ring ring-two"></span>
+            <span class="orb-note">♪</span>
+          </div>
+          <span class="spark spark-one">✦</span>
+          <span class="spark spark-two">✦</span>
+        </div>
+        <span class="modal-kicker">Welcome, listener</span>
+        <h2>Trust your ears.</h2>
+        <p>
+          Tap a tile to hear its hidden call, then find the tile with the exact same sound.
+          Match every pair to clear the meadow.
+        </p>
+        <div class="how-to-row">
+          <div><span>1</span> Listen</div>
+          <i></i>
+          <div><span>2</span> Remember</div>
+          <i></i>
+          <div><span>3</span> Match</div>
+        </div>
+        <button class="primary-button" id="startButton" type="button">
+          Enter the meadow
+          <span aria-hidden="true">→</span>
+        </button>
+        <small>Headphones make the little calls extra delightful.</small>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="levelModal">
+      <div class="modal-card result-card">
+        <div class="result-badge" id="resultBadge" aria-hidden="true">✦</div>
+        <span class="modal-kicker" id="resultKicker">Trail complete</span>
+        <h2 id="resultTitle">Sharp ears!</h2>
+        <p id="resultMessage">Every creature found its echo.</p>
+
+        <div class="star-row" id="starRow" aria-label="Level rating">
+          <span>★</span><span>★</span><span>★</span>
+        </div>
+
+        <div class="result-stats">
+          <div>
+            <span>Time</span>
+            <strong id="resultTime">0:00</strong>
+          </div>
+          <div>
+            <span>Mistakes</span>
+            <strong id="resultMistakes">0</strong>
+          </div>
+          <div>
+            <span>Points</span>
+            <strong id="resultPoints">0</strong>
+          </div>
+        </div>
+
+        <button class="primary-button" id="nextButton" type="button">
+          Next trail
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <script src="script.js"></script>
+  </body>
+</html>
